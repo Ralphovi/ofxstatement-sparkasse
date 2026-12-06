@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-06
+
 ### Added
 - Initial plugin `sparkasse`: Sparkasse loan account (Darlehenskonto)
   annual statements, PDF with a text layer (OCR'd scans included), to OFX
