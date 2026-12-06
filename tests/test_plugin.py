@@ -679,10 +679,30 @@ def test_unreadable_iban_is_refused():
         parse(text)
 
 
+@pytest.mark.parametrize(
+    "damaged", ["DEOO 7205 0000", "DEOQ 7205 0000", "De00 72O5", "DEOO, 7205 0000"]
+)
+def test_damaged_iban_with_letters_for_digits_is_still_checked(damaged):
+    text = LAYOUT_2014.replace("DE00 7205 0000 1234 5678 90", damaged)
+    with pytest.raises(ParseError, match="IBAN"):
+        parse(text)
+
+
 def test_names_after_the_account_number_are_not_an_iban():
     text = LAYOUT_2022.replace(
         "Darlehen 1234567890\n",
         "Darlehen 1234567890\nDarlehen 1234567890, Max Mustermann\n",
+    )
+    assert parse(text).account_id == "1234567890"
+
+
+@pytest.mark.parametrize(
+    "name", ["Dennis Mustermann", "DETLEF MUSTERMANN", "DEBORAH MUSTERMANN"]
+)
+def test_names_starting_with_de_are_not_an_iban(name):
+    text = LAYOUT_2022.replace(
+        "Darlehen 1234567890\n",
+        f"Darlehen 1234567890\nDarlehen 1234567890, {name}\n",
     )
     assert parse(text).account_id == "1234567890"
 

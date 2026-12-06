@@ -484,7 +484,14 @@ class SparkasseLoanParser(StatementParser[str]):
             field = rest.lstrip(",; ").split(",")[0].replace(" ", "")
             # 2014-2016: "Darlehen 1234567890, DE00 7205 0000 1234 5678 90".
             # Later page headers have the customers' names there instead.
-            if field[:2].upper() == "DE" or len(re.findall(r"\d", field)) >= 10:
+            # IBAN-shaped means "DE" and any digit in the field: an IBAN keeps
+            # some digits however OCR damages it ("DEOO 7205 0000"), while a
+            # customer's name ("Dennis", "DEBORAH") has none. A field that is only
+            # "DE" and two digit-like characters ("DEOO", cut off by OCR) is one too.
+            iban_shaped = (
+                field[:2].upper() == "DE" and re.search(r"\d", field)
+            ) or re.fullmatch(r"(?i)de[0-9oqilsbz]{2}", field)
+            if iban_shaped or len(re.findall(r"\d", field)) >= 10:
                 iban = field
                 if not re.fullmatch(r"DE\d{20}", iban):
                     raise self._error(
